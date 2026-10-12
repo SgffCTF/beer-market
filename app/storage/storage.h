@@ -1,0 +1,52 @@
+#ifndef STORAGE_H
+#define STORAGE_H
+
+#include <stddef.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+struct beer {
+    char name[32];
+    int cost;
+    bool bought;
+};
+typedef struct beer beer;
+
+struct beer_storage {
+    beer **data;
+    size_t size;
+    size_t capacity;
+};
+typedef struct beer_storage beer_storage;
+
+struct user {
+    char username[32];
+    char password[32];
+    unsigned int balance;
+    beer_storage *beers;
+    bool is_admin;
+};
+typedef struct user user;
+
+struct user_storage {
+    user **data;
+    size_t size;
+    size_t capacity;
+};
+typedef struct user_storage user_storage;
+
+struct storage {
+    struct user_storage *users;
+    struct beer_storage *beers;
+};
+typedef struct storage storage;
+
+storage* storage_init();
+int create_storage_user(storage *stor, char *username, char *password, bool is_admin);
+void storage_free(storage *stor);
+user* find_user(storage *stor, char *username, char *password);
+user* find_user_by_username(storage *stor, char *username);
+int add_beer_to_user(beer *beer, user *user);
+int free_beer(storage *stor, int beer_index);
+
+#endif
