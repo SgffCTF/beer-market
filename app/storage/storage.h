@@ -6,8 +6,8 @@
 #include <stdbool.h>
 
 struct beer {
-    char name[32];
-    int cost;
+    char name[150];
+    unsigned int cost;
     bool bought;
 };
 typedef struct beer beer;
@@ -23,6 +23,7 @@ struct user {
     char username[32];
     char password[32];
     unsigned int balance;
+    unsigned int drunk;
     beer_storage *beers;
     bool is_admin;
 };
@@ -48,5 +49,6 @@ user* find_user(storage *stor, char *username, char *password);
 user* find_user_by_username(storage *stor, char *username);
 int add_beer_to_user(beer *beer, user *user);
 int free_beer(storage *stor, int beer_index);
+int create_beer(storage *stor, char *name, int cost);
 
 #endif

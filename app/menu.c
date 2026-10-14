@@ -13,8 +13,66 @@ void menu1() {
     printf("1. Login\n2. Register\n3. Exit\n");
 }
 
-void menu2() {
+int menu2(storage *stor) {
+    int handler_num;
+
     printf("1. Buy beer\n2. Drink beer\n3. Inventory\n4. Profile\n5. Logout\n6. Exit\n");
+    putchar('>');
+
+    handler_num = choice(6);
+    switch (handler_num)
+    {
+    case 1:
+        beer_menu(stor);
+        putchar('>');
+        handler_num = choice(stor->beers->size);
+        buy_beer(stor, current_user, handler_num);
+        break;
+    case 2:
+        print_user_beer(current_user);
+        putchar('>');
+        handler_num = choice(stor->beers->size);
+        drink_beer(stor, current_user, handler_num);
+        break;
+    case 3:
+        inventory(current_user);
+        break;
+    case 4:
+        profile(current_user);
+        break;
+    case 5:
+        logout();
+        return 1;
+    case 6:
+        app_exit();
+    default:
+        break;
+    }
+    return 0;
+}
+
+int menu2_admin(storage *stor) {
+    int handler_num;
+
+    printf("1. Create beer\n2. Logout\n3. Exit\n");
+    putchar('>');
+
+    handler_num = choice(3);
+    switch (handler_num)
+    {
+    case 1:
+        putchar('>');
+        new_beer(stor, current_user);
+        break;
+    case 2:
+        logout();
+        return 1;
+    case 3:
+        app_exit();
+    default:
+        break;
+    }
+    return 0;
 }
 
 void beer_menu(storage *stor) {
@@ -70,39 +128,15 @@ menu1_tag:
     }
 
     while (stage == 2) {
-        menu2();
-        putchar('>');
+        int ret;
+        if (current_user->is_admin) {
+            ret = menu2_admin(stor);
+        } else {
+            ret = menu2(stor);
+        }
         
-        handler_num = choice(6);
-        switch (handler_num)
-        {
-        case 1:
-            beer_menu(stor);
-            putchar('>');
-            handler_num = choice(stor->beers->size);
-            buy_beer(stor, current_user, handler_num);
-            break;
-        case 2:
-            print_user_beer(current_user);
-            putchar('>');
-            handler_num = choice(stor->beers->size);
-            drink_beer(stor, current_user, handler_num);
-            break;
-        case 3:
-            inventory(current_user);
-            break;
-        case 4:
-            profile(current_user);
-            break;
-        case 5:
-            logout();
-            stage = 1;
+        if (ret == 1) {
             goto menu1_tag;
-            break;
-        case 6:
-            app_exit();
-        default:
-            break;
         }
     }
 }

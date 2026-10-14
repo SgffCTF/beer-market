@@ -1,4 +1,4 @@
-CC ?= cc
+CC ?= gcc
 CFLAGS ?= -std=c11
 
 TARGET := build/beer_market

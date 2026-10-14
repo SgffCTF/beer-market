@@ -3,6 +3,8 @@
 #include "../storage/storage.h"
 
 #include <stdio.h>
+#include <unistd.h>
+#include <string.h>
 
 void buy_beer(storage *stor, user *user, int beer_num) {
     if (beer_num < 1 || beer_num > stor->beers->size) {
@@ -44,10 +46,12 @@ void drink_beer(storage *stor, user *user, int beer_num) {
 
     beer *beer = user->beers->data[beer_num-1];
     printf("Drinking beer %s...\n", beer->name);
-    if (!free_beer(stor, beer_num-1)) {
-        printf("error: cannot free beer\n");
+    int rc = free_beer(stor, beer_num-1);
+    if (rc) {
+        printf("error: cannot free beer rc=%d\n", rc);
         return;
     }
+    user->drunk++;
     printf("Beer has been drunk ;)\n");
 }
 
@@ -66,4 +70,37 @@ void inventory(user *user) {
     puts("=== INVENTORY ===");
     print_user_beer(user);
     puts("");
+}
+
+int new_beer(storage *stor, user *user) {
+    char name[150];
+    unsigned int cost;
+
+    if (!user->is_admin) {
+        printf("error: not admin\n");
+        return 3;
+    }
+    
+    printf("Name: ");
+    if (read(STDIN_FILENO, name, sizeof(name)-1) <= 0) {
+        printf("error reading username\n");
+        return 1;
+    }
+    name[149] = '\x00';
+    name[strcspn(name, "\n")] = '\x00';
+
+    printf("Cost: ");
+    if (scanf("%u", &cost) <= 0) {
+        printf("error reading cost\n");
+        return 2;
+    }
+
+    int rc = create_beer(stor, name, cost);
+    if (rc) {
+        printf("error creating beer rc=%d\n", rc);
+        return rc;
+    }
+
+    printf("Beer %s successfully created\n", name);
+    return 0;
 }

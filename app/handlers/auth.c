@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <stdio.h>
+#include <string.h>
 
 user *current_user = NULL;
 
@@ -50,14 +51,14 @@ int login(storage* stor) {
     printf("Username (max 32): ");
     if (read(STDIN_FILENO, username, sizeof(username)-1) <= 0) {
         printf("error reading username\n");
-        return;
+        return 1;
     }
     username[31] = '\x00';
     username[strcspn(username, "\n")] = '\x00';
     printf("Password (max 32): ");
     if (read(STDIN_FILENO, password, sizeof(password)-1) <= 0) {
         printf("error reading password\n");
-        return;
+        return 2;
     }
     password[31] = '\x00';
     password[strcspn(password, "\n")] = '\x00';
@@ -65,7 +66,7 @@ int login(storage* stor) {
     current_user = find_user(stor, username, password);
     if (!current_user) {
         printf("error: incorrect username or password\n");
-        return 1;
+        return 3;
     }
 
     printf("Successfully login to %s\n", current_user->username);
@@ -78,5 +79,5 @@ void logout() {
 }
 
 void profile() {
-    printf("=== Profile ===\nUsername: %s\nBalance: %d\n\n", current_user->username, current_user->balance);
+    printf("=== Profile ===\nUsername: %s\nBalance: %u\nBeer drunk: %u\n", current_user->username, current_user->balance, current_user->drunk);
 }
