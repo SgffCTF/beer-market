@@ -46,7 +46,18 @@ void drink_beer(storage *stor, user *user, int beer_num) {
 
     beer *beer = user->beers->data[beer_num-1];
     printf("Drinking beer %s...\n", beer->name);
-    int rc = free_beer(stor, beer_num-1);
+
+    size_t market_index = 0;
+    while (market_index < stor->beers->size &&
+           stor->beers->data[market_index] != beer) {
+        market_index++;
+    }
+    if (market_index == stor->beers->size) {
+        printf("error: beer not found in market\n");
+        return;
+    }
+
+    int rc = free_beer(stor, (int)market_index);
     if (rc) {
         printf("error: cannot free beer rc=%d\n", rc);
         return;
@@ -73,7 +84,7 @@ void inventory(user *user) {
 }
 
 int new_beer(storage *stor, user *user) {
-    char name[150];
+    char name[256] = { 0 };
     unsigned int cost;
 
     if (!user->is_admin) {
@@ -82,20 +93,23 @@ int new_beer(storage *stor, user *user) {
     }
     
     printf("Name: ");
-    if (read(STDIN_FILENO, name, sizeof(name)-1) <= 0) {
+    int name_len = read(STDIN_FILENO, name, sizeof(name));
+    if (name_len <= 0) {
         printf("error reading username\n");
         return 1;
     }
-    name[149] = '\x00';
-    name[strcspn(name, "\n")] = '\x00';
+    name[name_len-1] = '\x00';
 
     printf("Cost: ");
     if (scanf("%u", &cost) <= 0) {
         printf("error reading cost\n");
         return 2;
     }
+    getchar(); // read \n
 
-    int rc = create_beer(stor, name, cost);
+    printf("Creating beer ");
+    puts(name);
+    int rc = create_beer(stor, name, name_len - 1, cost);
     if (rc) {
         printf("error creating beer rc=%d\n", rc);
         return rc;

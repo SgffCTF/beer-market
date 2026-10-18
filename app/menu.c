@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 
 void app_exit() {
     exit(1);
@@ -31,7 +32,7 @@ int menu2(storage *stor) {
     case 2:
         print_user_beer(current_user);
         putchar('>');
-        handler_num = choice(stor->beers->size);
+        handler_num = choice(current_user->beers->size);
         drink_beer(stor, current_user, handler_num);
         break;
     case 3:
@@ -87,15 +88,32 @@ void beer_menu(storage *stor) {
 }
 
 int choice(size_t size) {
-    char ch = getchar();
-    while (getchar() != '\n') {}
-    
-    int ch_num = ch - '0';
-    if (ch_num < 1 || ch_num > size) {
+    int ch = getchar();
+    size_t value = 0;
+    int valid = 1;
+    int has_digit = 0;
+
+    while (ch != '\n' && ch != EOF) {
+        if (ch < '0' || ch > '9') {
+            valid = 0;
+        } else {
+            size_t digit = (size_t)(ch - '0');
+            has_digit = 1;
+            if (value > size / 10 ||
+                (value == size / 10 && digit > size % 10)) {
+                valid = 0;
+            } else if (valid) {
+                value = value * 10 + digit;
+            }
+        }
+        ch = getchar();
+    }
+
+    if (!valid || !has_digit || value == 0 || value > size || value > INT_MAX) {
         return -1;
     }
 
-    return ch_num;
+    return (int)value;
 }
 
 void app_loop(storage* stor) {
@@ -136,6 +154,7 @@ menu1_tag:
         }
         
         if (ret == 1) {
+            stage = 1;
             goto menu1_tag;
         }
     }

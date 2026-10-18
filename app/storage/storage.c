@@ -9,7 +9,7 @@ static const int beer_market_capacity = 100;
 static const int user_beer_capacity = 10;
 static const unsigned int initial_user_balance = 1337;
 
-int create_beer(storage *stor, char *name, int cost) {
+int create_beer(storage *stor, char *name, size_t name_len, int cost) {
     if (stor->beers->size >= stor->beers->capacity) {
         return 1;
     }
@@ -19,8 +19,9 @@ int create_beer(storage *stor, char *name, int cost) {
         printf("error: malloc\n");
         return 2;
     }
-    strcpy(new_beer->name, name);
     new_beer->cost = cost;
+    new_beer->bought = false;
+    memcpy(new_beer->name, name, name_len);
     stor->beers->data[stor->beers->size] = new_beer;
     stor->beers->size++;
     return 0;
@@ -34,7 +35,7 @@ storage* storage_init() {
         printf("error: malloc\n");
         return NULL;
     }
-    stor->users->data = malloc(sizeof(user) * user_capacity);
+    stor->users->data = malloc(sizeof(user*) * user_capacity);
     if (!stor->users->data) {
         printf("error: malloc\n");
         return NULL;
@@ -46,7 +47,7 @@ storage* storage_init() {
         printf("error: malloc\n");
         return NULL;
     }
-    stor->beers->data = malloc(sizeof(beer) * beer_market_capacity);
+    stor->beers->data = malloc(sizeof(beer*) * beer_market_capacity);
     if (!stor->beers->data) {
         printf("error: malloc\n");
         return NULL;
@@ -54,54 +55,43 @@ storage* storage_init() {
     stor->beers->size = 0;
     stor->beers->capacity = beer_market_capacity;
 
-    int rc = create_beer(stor, "Baltika 9", 79);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
+    char names[][64] = {
+        "Baltika 9",
+        "Franziskaner",
+        "Baltika 3",
+        "Houegarden",
+        "Spaten",
+        "Heineken",
+        "Krusovice",
+        "Miller",
+        "Kozel temniy",
+        "Kozel svetliy"
+    };
+    int costs[] = {
+        79,
+        105,
+        74,
+        80,
+        119,
+        119,
+        89,
+        89,
+        89,
+        89,
+    };
+
+    int rc;
+    for (size_t i = 0; i < 10; ++i)
+    {
+        rc = create_beer(stor, names[i], strlen(names[i]) + 1, costs[i]);
+        if (rc) {
+            printf("error: create %s beer rc=%d\n", names[i], rc);
+            return NULL;
+        }
     }
-    rc = create_beer(stor, "Franziskaner", 105);
+    rc = create_storage_user(stor, "admin", "p4ssw0rd", true);
     if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Baltika 3", 74);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Houegarden", 80);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Spaten", 119);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Heineken", 119);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Krusovice", 89);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Miller", 89);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Kozel temniy", 89);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
-        return NULL;
-    }
-    rc = create_beer(stor, "Kozel svetliy", 89);
-    if (rc) {
-        printf("error: create beer %d\n", rc);
+        printf("error: create admin user rc=%d\n", rc);
         return NULL;
     }
 
@@ -145,6 +135,13 @@ int create_storage_user(storage *stor, char *username,
     created_user->balance = initial_user_balance;
     created_user->is_admin = is_admin;
 
+    created_user->username = malloc(strlen(username) + 1);
+    if (!created_user->username) {
+        free(created_user->beers->data);
+        free(created_user->beers);
+        free(created_user);
+        return 3;
+    }
     strcpy(created_user->username, username);
     strcpy(created_user->password, password);
 
@@ -229,6 +226,7 @@ user* find_user(storage *stor, char *username, char *password) {
 }
 
 void user_free(user *u) {
+    free(u->username);
     free(u->beers->data);
     free(u->beers);
     free(u);

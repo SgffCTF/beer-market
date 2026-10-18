@@ -1,5 +1,6 @@
 CC ?= gcc
-CFLAGS ?= -std=c11
+CFLAGS ?= -std=c11 -fno-pie -g -fno-builtin-printf
+LDFLAGS ?= -no-pie
 
 TARGET := build/beer_market
 SOURCES := app/main.c app/menu.c app/storage/storage.c app/handlers/auth.c app/handlers/beer.c
@@ -11,7 +12,7 @@ DEPFILES := $(OBJECTS:.o=.d)
 all: $(TARGET)
 
 $(TARGET): $(OBJECTS)
-	$(CC) -o $@ $^
+	$(CC) $(LDFLAGS) -o $@ $^
 
 build/%.o: app/%.c
 	@mkdir -p $(dir $@)
