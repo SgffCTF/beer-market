@@ -1,0 +1,24 @@
+name: "beer_market"
+author: "@jacuteglinomes"
+category: pwn
+description: "Ограбь этот ларёк<br><br>Создатель таска: @jacuteglinomes"
+value: 500
+type: dynamic
+
+image: .
+
+extra:
+    initial: 500
+    decay: 8
+    minimum: 100
+
+
+connection_info: nc ctf.deflix.ru 9103
+
+files:
+    - files/task.zip
+
+flags:
+    - SSL_CTF{fr4nz1sk4n3r_15_t0p_b33r}
+
+version: "0.1"

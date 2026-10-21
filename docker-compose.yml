@@ -1,0 +1,15 @@
+services:
+  task:
+    pull_policy: always
+    build: .
+    ports:
+      - 9103:9103
+    deploy:
+      resources:
+        limits:
+          cpus: "0.7"
+          memory: 256M
+          pids: 1000
+        reservations:
+          cpus: "0.1"
+          memory: 16M
